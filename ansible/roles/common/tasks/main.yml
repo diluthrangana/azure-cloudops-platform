@@ -1,0 +1,17 @@
+---
+- name: Install essential Ubuntu guest packages
+  ansible.builtin.apt:
+    name:
+      - "ca-certificates={{ acops_package_versions['ca-certificates'] }}"
+      - "curl={{ acops_package_versions['curl'] }}"
+      - "jq={{ acops_package_versions['jq'] }}"
+      - "iproute2={{ acops_package_versions['iproute2'] }}"
+      - "dnsutils={{ acops_package_versions['dnsutils'] }}"
+      - "netcat-openbsd={{ acops_package_versions['netcat-openbsd'] }}"
+      - "unattended-upgrades={{ acops_package_versions['unattended-upgrades'] }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+- name: Require a dedicated project administrator
+  ansible.builtin.command: "id {{ acops_admin_user }}"
+  changed_when: false

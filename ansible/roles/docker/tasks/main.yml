@@ -1,0 +1,14 @@
+---
+- name: Install Ubuntu-maintained container tooling on approved guest only
+  ansible.builtin.apt:
+    name:
+      - "docker.io={{ acops_package_versions['docker.io'] }}"
+      - "docker-compose-v2={{ acops_package_versions['docker-compose-v2'] }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+- name: Start guest container engine
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started

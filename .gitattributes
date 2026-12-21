@@ -1,0 +1,18 @@
+* text=auto eol=lf
+*.pdf binary
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.py text eol=lf
+*.tf text eol=lf
+*.tfvars.example text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+.editorconfig text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.env.example text eol=lf
+# Preserve the existing CRLF license checkout and its normalized Git blob.
+LICENSE text eol=crlf

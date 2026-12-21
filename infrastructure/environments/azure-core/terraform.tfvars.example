@@ -1,0 +1,6 @@
+# Safe validation defaults. A boolean or reference never grants deployment approval.
+enabled            = false
+profile            = "local"
+enable_private_dns = false
+# Supply approved location, exact image_version, VM SKU, SSH public key,
+# narrow VPN source and operation approval reference in an ignored private file.

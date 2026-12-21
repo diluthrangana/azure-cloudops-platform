@@ -1,0 +1,17 @@
+---
+- name: Configure gateway on authorized guests
+  hosts: hub
+  become: true
+  gather_facts: true
+  pre_tasks:
+    - name: Refuse personal and unauthorized machines
+      ansible.builtin.assert:
+        that:
+          - acops_authorized_host | default(false) | bool
+          - inventory_hostname not in ['localhost', '127.0.0.1', '::1']
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] == '24.04'
+  roles:
+    - nat-gateway
+    - wireguard
+    - nginx

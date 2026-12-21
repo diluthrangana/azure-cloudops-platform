@@ -1,0 +1,27 @@
+---
+- name: Install Nginx on approved gateway
+  ansible.builtin.apt:
+    name:
+      - "nginx={{ acops_package_versions['nginx'] }}"
+    state: present
+- name: Require separately prepared TLS material and upstreams
+  ansible.builtin.assert:
+    that:
+      - acops_tls_certificate is defined
+      - acops_tls_key is defined
+      - acops_public_backends | length > 0
+      - acops_private_backend is defined
+- name: Install gateway configuration after validation
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/nginx -t -c %s
+  notify: Reload Nginx
+- name: Enable Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

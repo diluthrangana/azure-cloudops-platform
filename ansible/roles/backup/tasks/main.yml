@@ -1,0 +1,22 @@
+---
+- name: Create private local database backup directory
+  ansible.builtin.file:
+    path: /var/backups/azurecloudops
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+- name: Install timestamped backup procedure
+  ansible.builtin.copy:
+    src: pg-backup.sh
+    dest: /usr/local/bin/acops-pg-backup
+    owner: root
+    group: postgres
+    mode: '0750'
+- name: Schedule synthetic guest backup
+  ansible.builtin.cron:
+    name: azurecloudops database backup
+    user: postgres
+    minute: '15'
+    hour: '2'
+    job: /usr/local/bin/acops-pg-backup

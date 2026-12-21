@@ -1,0 +1,19 @@
+---
+- name: Verify project administrator has authorized keys before changing SSH
+  ansible.builtin.stat:
+    path: "/home/{{ acops_admin_user }}/.ssh/authorized_keys"
+  register: authorized_keys
+- name: Refuse SSH changes without an existing authorized key
+  ansible.builtin.assert:
+    that:
+      - authorized_keys.stat.exists
+      - authorized_keys.stat.size | int > 0
+- name: Install reviewed SSH access policy
+  ansible.builtin.template:
+    src: sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-azurecloudops.conf
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Validate and reload SSH

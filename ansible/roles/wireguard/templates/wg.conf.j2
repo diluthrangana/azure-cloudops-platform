@@ -1,0 +1,9 @@
+[Interface]
+Address = 172.16.100.1/24
+ListenPort = 51820
+PrivateKey = {{ acops_wireguard_private_key }}
+{% for peer in acops_wireguard_peers %}
+[Peer]
+PublicKey = {{ peer.public_key }}
+AllowedIPs = {{ peer.address }}/32
+{% endfor %}

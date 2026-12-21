@@ -1,0 +1,7 @@
+{
+  "profile": "local",
+  "clients": {
+    "client-a": {"vnet_cidr": "10.1.0.0/16", "app_cidr": "10.1.1.0/24", "db_cidr": "10.1.2.0/24", "app_count": 2, "public": true},
+    "client-b": {"vnet_cidr": "10.2.0.0/16", "app_cidr": "10.2.1.0/24", "db_cidr": "10.2.2.0/24", "app_count": 1, "public": false}
+  }
+}

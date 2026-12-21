@@ -1,0 +1,18 @@
+---
+- name: Install Ubuntu Prometheus on approved monitoring guest
+  ansible.builtin.apt:
+    name:
+      - "prometheus={{ acops_package_versions['prometheus'] }}"
+    state: present
+- name: Require explicitly authorized scrape targets
+  ansible.builtin.assert:
+    that: acops_scrape_targets is defined
+- name: Configure private scrape targets
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: root
+    group: prometheus
+    mode: '0640'
+    validate: /usr/bin/promtool check config %s
+  notify: Restart Prometheus

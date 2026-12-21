@@ -1,0 +1,13 @@
+---
+- name: Include bootstrap
+  ansible.builtin.import_playbook: bootstrap.yml
+- name: Include configure-gateway
+  ansible.builtin.import_playbook: configure-gateway.yml
+- name: Include configure-client-app
+  ansible.builtin.import_playbook: configure-client-app.yml
+- name: Include configure-client-db
+  ansible.builtin.import_playbook: configure-client-db.yml
+- name: Include configure-monitoring
+  ansible.builtin.import_playbook: configure-monitoring.yml
+- name: Include configure-backup
+  ansible.builtin.import_playbook: configure-backup.yml

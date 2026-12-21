@@ -1,0 +1,28 @@
+table inet acops { }
+flush table inet acops
+table inet acops {
+  set clients { type ipv4_addr; flags interval; elements = { {{ acops_client_cidrs | join(', ') }} } }
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr {{ acops_admin_source_cidr }} udp dport 51820 accept
+    iifname "wg-acops" ip saddr 172.16.100.0/24 tcp dport { 22, 8080 } accept
+    tcp dport 443 accept
+    ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ip saddr @clients ip daddr 10.0.0.0/8 drop
+    ip saddr @clients ip daddr 172.16.0.0/12 drop
+    ip saddr @clients ip daddr 192.168.0.0/16 drop
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr @clients oifname "{{ acops_egress_interface }}" tcp dport 443 accept
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr @clients ip daddr != 10.0.0.0/8 oifname "{{ acops_egress_interface }}" tcp dport 443 masquerade
+  }
+}

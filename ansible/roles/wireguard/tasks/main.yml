@@ -1,0 +1,29 @@
+---
+- name: Require private key and individually scoped peers
+  ansible.builtin.assert:
+    that:
+      - acops_apply_network | bool
+      - acops_wireguard_private_key is defined
+      - acops_wireguard_peers is defined
+      - acops_wireguard_peers | length > 0
+    quiet: true
+  no_log: true
+- name: Install WireGuard
+  ansible.builtin.apt:
+    name:
+      - "wireguard={{ acops_package_versions['wireguard'] }}"
+    state: present
+- name: Install private tunnel configuration
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: /etc/wireguard/wg-acops.conf
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  notify: Restart WireGuard
+- name: Enable tunnel
+  ansible.builtin.systemd_service:
+    name: wg-quick@wg-acops
+    enabled: true
+    state: started

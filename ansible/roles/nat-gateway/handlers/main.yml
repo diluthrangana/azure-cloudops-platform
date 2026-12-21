@@ -1,0 +1,8 @@
+---
+- name: Apply project sysctl
+  ansible.builtin.command: /usr/sbin/sysctl -p /etc/sysctl.d/70-azurecloudops.conf
+  changed_when: true
+- name: Apply project firewall
+  ansible.builtin.systemd_service:
+    name: azurecloudops-firewall
+    state: reloaded

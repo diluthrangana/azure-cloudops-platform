@@ -1,0 +1,37 @@
+---
+- name: Require private bind address and app subnet
+  ansible.builtin.assert:
+    that:
+      - acops_database_address is defined
+      - acops_database_address != '0.0.0.0'
+      - acops_app_cidr is defined
+- name: Install Ubuntu PostgreSQL
+  ansible.builtin.apt:
+    name:
+      - "postgresql={{ acops_package_versions['postgresql'] }}"
+      - "python3-psycopg2={{ acops_package_versions['python3-psycopg2'] }}"
+    state: present
+- name: Set private database listener
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/16/main/postgresql.conf
+    regexp: '^#?listen_addresses\s*='
+    line: "listen_addresses = '{{ acops_database_address }}'"
+  notify: Restart PostgreSQL
+- name: Limit client authentication to same-client app subnet
+  ansible.builtin.copy:
+    dest: /etc/postgresql/16/main/pg_hba.conf
+    owner: postgres
+    group: postgres
+    mode: '0600'
+    content: |
+      local all postgres peer
+      local all all peer
+      host workload workload {{ acops_app_cidr }} scram-sha-256
+      host all all 0.0.0.0/0 reject
+      host all all ::/0 reject
+  notify: Restart PostgreSQL
+- name: Enable PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    enabled: true
+    state: started

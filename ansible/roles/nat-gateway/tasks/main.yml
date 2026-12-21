@@ -1,0 +1,53 @@
+---
+- name: Require explicit guest network authorization
+  ansible.builtin.assert:
+    that:
+      - acops_apply_network | bool
+      - acops_egress_interface is defined
+      - acops_admin_source_cidr is defined
+- name: Install nftables
+  ansible.builtin.apt:
+    name:
+      - "nftables={{ acops_package_versions['nftables'] }}"
+    state: present
+- name: Enable Linux forwarding on approved appliance
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/70-azurecloudops.conf
+    content: "net.ipv4.ip_forward = 1\n"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Apply project sysctl
+- name: Install dedicated nftables table transaction
+  ansible.builtin.template:
+    src: acops.nft.j2
+    dest: /etc/azurecloudops.nft
+    owner: root
+    group: root
+    mode: '0600'
+    validate: /usr/sbin/nft --check --file %s
+  notify: Apply project firewall
+- name: Install project firewall unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/azurecloudops-firewall.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=AzureCloudOps scoped firewall
+      Before=wg-quick@wg-acops.service
+      After=network-pre.target
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/sbin/nft --file /etc/azurecloudops.nft
+      ExecReload=/usr/sbin/nft --file /etc/azurecloudops.nft
+      [Install]
+      WantedBy=multi-user.target
+- name: Enable scoped firewall
+  ansible.builtin.systemd_service:
+    name: azurecloudops-firewall
+    state: started
+    enabled: true
+    daemon_reload: true

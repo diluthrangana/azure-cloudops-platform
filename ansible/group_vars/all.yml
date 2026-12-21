@@ -1,0 +1,5 @@
+acops_authorized_host: false
+acops_admin_user: acopsadmin
+acops_apply_network: false
+acops_gateway_private_ip: 10.0.1.4
+acops_client_cidrs: [10.1.0.0/16, 10.2.0.0/16]

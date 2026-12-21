@@ -1,0 +1,29 @@
+{
+  "properties": {
+    "displayName": "AzureCloudOps required ownership tags",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Definition only; no assignment. Deny missing project/owner/environment tags in an explicitly approved scope.",
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "field": "tags['project']",
+            "exists": "false"
+          },
+          {
+            "field": "tags['owner']",
+            "exists": "false"
+          },
+          {
+            "field": "tags['environment']",
+            "exists": "false"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AllowUsers {{ acops_admin_user }}
+AllowAgentForwarding no
+X11Forwarding no
+AllowTcpForwarding local
+PermitOpen {{ acops_ssh_permit_open | default('none') }}
+MaxAuthTries 3

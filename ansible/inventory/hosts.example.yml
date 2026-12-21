@@ -1,0 +1,18 @@
+all:
+  vars:
+    ansible_user: acopsadmin
+    acops_authorized_host: false
+  children:
+    hub:
+      hosts:
+        gateway.example.invalid: {}
+    client_apps:
+      hosts:
+        client-a-app.example.invalid: {}
+        client-b-app.example.invalid: {}
+    client_databases:
+      hosts:
+        client-a-db.example.invalid: {}
+        client-b-db.example.invalid: {}
+    monitoring:
+      hosts: {}
