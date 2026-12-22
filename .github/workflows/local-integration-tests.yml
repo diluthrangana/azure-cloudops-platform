@@ -1,0 +1,45 @@
+name: local-integration-tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    # Keep hosted usage disabled until actual repository/account allowance is reviewed.
+    if: ${{ vars.ACOPS_CI_FREE_USAGE_VERIFIED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out reviewed revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Install backup encryption runtime through pinned Ansible dependency
+        run: |
+          command -v pipx >/dev/null || { sudo apt-get update && sudo apt-get install --no-remove -y pipx; }
+          pipx install ansible-core==2.21.7
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Start isolated local lab
+        run: make local-up
+      - name: Exercise service, isolation and failover contracts
+        run: |
+          make test-app
+          make test-monitoring
+          make test-grafana
+          make local-health
+          make local-test
+          make local-failover-test
+          make local-backup
+          make local-restore-test
+      - name: Remove owned containers and networks
+        if: always()
+        run: make local-down

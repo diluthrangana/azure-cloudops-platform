@@ -1,0 +1,24 @@
+{
+  "properties": {
+    "displayName": "AzureCloudOps reviewed resource locations",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "description": "Definition only. Supply reviewed locations and approve assignment separately; this is not billing protection.",
+    "parameters": {
+      "allowedLocations": {
+        "type": "Array",
+        "metadata": {"displayName": "Reviewed locations", "strongType": "location"}
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {"field": "location", "notIn": "[parameters('allowedLocations')]"},
+          {"field": "location", "notEquals": "global"},
+          {"field": "type", "notEquals": "Microsoft.AzureActiveDirectory/b2cDirectories"}
+        ]
+      },
+      "then": {"effect": "deny"}
+    }
+  }
+}

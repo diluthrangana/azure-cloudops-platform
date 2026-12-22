@@ -1,0 +1,34 @@
+name: ci
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    # Keep hosted usage disabled until actual repository/account allowance is reviewed.
+    if: ${{ vars.ACOPS_CI_FREE_USAGE_VERIFIED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out reviewed revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Install local validation tools from signed Ubuntu repositories
+        run: sudo apt-get update && sudo apt-get install --no-remove -y shellcheck pipx
+      - name: Install pinned Ansible tools
+        run: |
+          pipx install ansible-core==2.21.7
+          pipx install ansible-lint==26.11.1
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Validate repository and unit contracts
+        run: make lint test validate

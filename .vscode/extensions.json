@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-vscode-remote.remote-wsl",
+    "hashicorp.terraform",
+    "redhat.vscode-yaml",
+    "redhat.ansible",
+    "ms-python.python",
+    "timonwong.shellcheck"
+  ]
+}

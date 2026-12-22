@@ -1,0 +1,5 @@
+# Local network boundaries
+
+The maintained network definition is [compose.yaml](../compose.yaml). `a-front`/`a-data` and `b-front`/`b-data` separate clients and tiers; management is internal; edge supplies the loopback public proxy. Engine-assigned private subnets avoid hardcoding the proposed Azure address ranges into Docker. Actual routes and networks must still be checked on the host before use.
+
+Applications join only their own front/data networks. The public proxy does not join any Client B or DB network. The private proxy is not host-published. Prometheus joins both frontend networks for scraping, with forwarding disabled. Its API binds only the `prometheus-admin` alias on the separate operator network; Grafana joins only that network. Tests deny client access to every Prometheus interface by actual IP. The operator bridge permits loopback port publishing and outbound traffic for trusted monitoring services; automatic Grafana analytics/updates/plugin preinstallation are disabled. Internal-only bridges did not publish host ports on the tested engine. No host firewall or daemon configuration was changed.

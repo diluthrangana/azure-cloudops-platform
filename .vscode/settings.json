@@ -1,0 +1,48 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.insertSpaces": true,
+  "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform"
+  },
+  "[terraform-vars]": {
+    "editor.defaultFormatter": "hashicorp.terraform"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.tabSize": 2
+  },
+  "[ansible]": {
+    "editor.defaultFormatter": "redhat.ansible",
+    "editor.tabSize": 2
+  },
+  "[python]": {
+    "editor.tabSize": 4,
+    "editor.formatOnSave": false
+  },
+  "[makefile]": {
+    "editor.insertSpaces": false
+  },
+  "files.associations": {
+    "**/ansible/**/*.yml": "ansible",
+    "**/ansible/**/*.yaml": "ansible"
+  },
+  "ansible.validation.enabled": true,
+  "ansible.validation.lint.enabled": true,
+  "python.defaultInterpreterPath": "python3",
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "search.exclude": {
+    "**/.terraform": true,
+    "**/.local": true,
+    "**/.venv": true
+  },
+  "files.watcherExclude": {
+    "**/.terraform/**": true,
+    "**/.local/**": true
+  },
+  "terraform.telemetry.enabled": false,
+  "redhat.telemetry.enabled": false
+}

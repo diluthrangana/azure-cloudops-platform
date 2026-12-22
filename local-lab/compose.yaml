@@ -1,0 +1,215 @@
+name: azurecloudops-local
+x-app: &app
+  image: azurecloudops-demo:local
+  build:
+    context: ../applications/demo-service
+    args:
+      PYTHON_IMAGE: ${PYTHON_IMAGE:?immutable image required}
+  user: '10001:10001'
+  read_only: true
+  tmpfs: ['/tmp:rw,noexec,nosuid,size=16m']
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  sysctls:
+    net.ipv4.ip_forward: '0'
+  mem_limit: 160m
+  cpus: 0.50
+  pids_limit: 64
+  healthcheck:
+    test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+  labels:
+    com.azurecloudops.owner: local-lab
+x-db: &db
+  image: ${POSTGRES_IMAGE:?immutable image required}
+  user: '999:999'
+  read_only: true
+  tmpfs: ['/tmp:rw,noexec,nosuid,size=16m', '/var/run/postgresql:uid=999,gid=999,mode=0700,size=8m']
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  mem_limit: 256m
+  cpus: 0.75
+  pids_limit: 96
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_DB: workload
+    POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+    POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U postgres -d workload']
+    interval: 5s
+    timeout: 3s
+    retries: 20
+  labels:
+    com.azurecloudops.owner: local-lab
+services:
+  db-a:
+    <<: *db
+    networks: [a-data]
+    secrets:
+      - source: db-a-admin
+        target: admin_password
+      - source: db-a-app
+        target: app_password
+    volumes:
+      - a-data:/var/lib/postgresql/data
+      - ./clients/init-db.sh:/docker-entrypoint-initdb.d/10-workload.sh:ro
+  db-b:
+    <<: *db
+    networks: [b-data]
+    secrets:
+      - source: db-b-admin
+        target: admin_password
+      - source: db-b-app
+        target: app_password
+    volumes:
+      - b-data:/var/lib/postgresql/data
+      - ./clients/init-db.sh:/docker-entrypoint-initdb.d/10-workload.sh:ro
+  app-a-1:
+    <<: *app
+    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-1, DB_HOST: db-a}
+    networks: [a-front, a-data]
+    secrets:
+      - source: db-a-app
+        target: app_password
+    depends_on:
+      db-a: {condition: service_healthy}
+  app-a-2:
+    <<: *app
+    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-2, DB_HOST: db-a}
+    networks: [a-front, a-data]
+    secrets:
+      - source: db-a-app
+        target: app_password
+    depends_on:
+      db-a: {condition: service_healthy}
+  app-b:
+    <<: *app
+    environment: {CLIENT_ALIAS: client-b, INSTANCE_ID: b-1, DB_HOST: db-b}
+    networks: [b-front, b-data]
+    secrets:
+      - source: db-b-app
+        target: app_password
+    depends_on:
+      db-b: {condition: service_healthy}
+  gateway:
+    image: ${NGINX_IMAGE:?immutable image required}
+    user: '101:101'
+    entrypoint: ['nginx', '-g', 'daemon off;']
+    networks: [edge, a-front]
+    ports: ['127.0.0.1:8443:8443']
+    read_only: true
+    tmpfs: ['/tmp:uid=101,gid=101,size=32m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    sysctls: {net.ipv4.ip_forward: '0'}
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32
+    volumes:
+      - ../gateway/nginx/public.conf:/etc/nginx/nginx.conf:ro
+      - ${ACOPS_RUNTIME_DIR:?private runtime required}/tls/server.crt:/run/tls/server.crt:ro
+      - ${ACOPS_RUNTIME_DIR:?private runtime required}/tls/server.key:/run/tls/server.key:ro
+    depends_on:
+      app-a-1: {condition: service_healthy}
+      app-a-2: {condition: service_healthy}
+    labels: {com.azurecloudops.owner: local-lab}
+  private-gateway:
+    image: ${NGINX_IMAGE:?immutable image required}
+    user: '101:101'
+    entrypoint: ['nginx', '-g', 'daemon off;']
+    networks: [management, b-front]
+    read_only: true
+    tmpfs: ['/tmp:uid=101,gid=101,size=32m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    sysctls: {net.ipv4.ip_forward: '0'}
+    mem_limit: 64m
+    pids_limit: 32
+    volumes:
+      - ../gateway/nginx/private.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app-b: {condition: service_healthy}
+    labels: {com.azurecloudops.owner: local-lab}
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?immutable image required}
+    command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.path=/prometheus', '--storage.tsdb.retention.time=24h', '--storage.tsdb.retention.size=200MB', '--web.listen-address=prometheus-admin:9090']
+    networks:
+      operator:
+        aliases: [prometheus-admin]
+      a-front: {}
+      b-front: {}
+    ports: ['127.0.0.1:9090:9090']
+    read_only: true
+    tmpfs: ['/prometheus:uid=65534,gid=65534,size=256m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    sysctls: {net.ipv4.ip_forward: '0'}
+    mem_limit: 384m
+    pids_limit: 64
+    volumes:
+      - ../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    labels: {com.azurecloudops.owner: local-lab}
+  grafana:
+    image: ${GRAFANA_IMAGE:?immutable image required}
+    networks: [operator]
+    ports: ['127.0.0.1:3000:3000']
+    environment:
+      GF_SECURITY_ADMIN_USER: operator
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GOMAXPROCS: '2'
+    secrets: [grafana_password]
+    read_only: true
+    tmpfs: ['/var/lib/grafana:uid=472,gid=472,size=128m', '/tmp:uid=472,gid=472,size=32m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 512m
+    cpus: 0.75
+    sysctls: {net.ipv4.ip_forward: '0'}
+    pids_limit: 512
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    labels: {com.azurecloudops.owner: local-lab}
+networks:
+  edge:
+    labels: &ownership
+      com.azurecloudops.owner: local-lab
+      com.azurecloudops.checkout: ${ACOPS_CHECKOUT_ID:?checkout ownership required}
+  management:
+    internal: true
+    labels: *ownership
+  operator:
+    labels: *ownership
+  a-front:
+    internal: true
+    labels: *ownership
+  a-data:
+    internal: true
+    labels: *ownership
+  b-front:
+    internal: true
+    labels: *ownership
+  b-data:
+    internal: true
+    labels: *ownership
+volumes:
+  a-data:
+    labels: *ownership
+  b-data:
+    labels: *ownership
+secrets:
+  db-a-admin: {file: '${ACOPS_RUNTIME_DIR}/secrets/db-a-admin'}
+  db-b-admin: {file: '${ACOPS_RUNTIME_DIR}/secrets/db-b-admin'}
+  db-a-app: {file: '${ACOPS_RUNTIME_DIR}/secrets/db-a-app'}
+  db-b-app: {file: '${ACOPS_RUNTIME_DIR}/secrets/db-b-app'}
+  grafana_password: {file: '${ACOPS_RUNTIME_DIR}/secrets/grafana-password'}

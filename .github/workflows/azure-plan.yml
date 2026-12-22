@@ -1,0 +1,15 @@
+name: azure-plan-blocked
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  blocked:
+    if: ${{ vars.ACOPS_CI_FREE_USAGE_VERIFIED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Refuse cloud execution until release controls are approved
+        run: |
+          echo 'BLOCKED: no Azure login, token, plan, deployment or deletion is performed.'
+          echo 'Requires verified spending protection, scoped OIDC, protected environment, exact reviewed revision/plan and separate operation approval.'
+          exit 1

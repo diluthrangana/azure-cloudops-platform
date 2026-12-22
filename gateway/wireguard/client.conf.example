@@ -1,0 +1,10 @@
+# TEMPLATE ONLY. Generate keys privately; never commit a completed configuration.
+[Interface]
+Address = 172.16.100.2/32
+PrivateKey = REPLACE_PRIVATELY
+
+[Peer]
+PublicKey = REPLACE_WITH_VERIFIED_GATEWAY_PUBLIC_KEY
+Endpoint = gateway.example.invalid:51820
+AllowedIPs = 172.16.100.1/32, 10.0.1.4/32
+PersistentKeepalive = 25

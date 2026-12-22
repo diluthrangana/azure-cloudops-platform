@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AzureCloudOps | Operations</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101824;color:#e6edf3}
+body{max-width:1050px;margin:4rem auto;padding:0 1.5rem}h1{font-size:2.6rem;margin:.5rem 0}
+.eyebrow{color:#63cbb5;letter-spacing:.15em;font-size:.8rem}p{line-height:1.6;color:#aebbd0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:2rem 0}
+article{padding:1.5rem;background:#182537;border:1px solid #2c3d54;border-radius:12px}
+h2{font-size:.8rem;text-transform:uppercase;color:#aebbd0}strong{font-size:1.3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #2c3d54;padding-top:1rem}
+footer{font-size:.85rem;color:#aebbd0} .ok{color:#63cbb5}.bad{color:#ffab91}
+</style></head><body>
+<div class="eyebrow">AZURECLOUDOPS / INFRASTRUCTURE OPERATIONS</div>
+<h1>Client hosting overview</h1><p>Read-only runtime view · Local Docker lab · Azure has not been deployed</p>
+<div class="cards"><article><h2>Client / backend</h2><strong id="client">Loading</strong></article>
+<article><h2>Database</h2><strong id="database">Unknown</strong></article>
+<article><h2>Application uptime</h2><strong id="uptime">Unknown</strong></article></div>
+<h2>Observed runtime state</h2><pre id="state">Waiting for an actual response…</pre>
+<p>Metrics and test evidence are separate observations. Host CPU, memory, disk, billing and Azure inventory are unavailable in this view. No cloud operations are exposed.</p>
+<footer id="updated">Not yet refreshed</footer>
+<script>
+async function refresh(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();document.querySelector('#client').textContent=s.client+' / '+s.instance;const d=document.querySelector('#database');d.textContent=s.database_ready?'Ready':'Unavailable';d.className=s.database_ready?'ok':'bad';document.querySelector('#uptime').textContent=s.uptime_seconds+' s';document.querySelector('#state').textContent=JSON.stringify(s,null,2);document.querySelector('#updated').textContent='Observed '+new Date().toISOString()}catch(e){document.querySelector('#database').textContent='Unknown';document.querySelector('#state').textContent='Runtime unavailable: '+e.message}}
+refresh();setInterval(refresh,10000);
+</script></body></html>

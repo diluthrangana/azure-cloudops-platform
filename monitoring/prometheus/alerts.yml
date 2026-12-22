@@ -1,0 +1,31 @@
+groups:
+  - name: local-workloads
+    rules:
+      - alert: BackendUnavailable
+        expr: up{job="client-apps"} == 0
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: A local backend cannot be scraped
+      - alert: DatabaseUnavailable
+        expr: acops_database_ready == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: A client application cannot query its database
+      - alert: ApplicationCPUHigh
+        expr: rate(acops_process_cpu_seconds_total[2m]) > 0.45
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: App process CPU approaches its local half-core limit
+      - alert: ContainerTemporarySpaceLow
+        expr: acops_container_tmp_free_ratio < 0.1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: App container temporary filesystem has less than ten percent free

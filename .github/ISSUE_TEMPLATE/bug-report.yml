@@ -1,0 +1,15 @@
+name: Infrastructure or local lab defect
+description: Report a reproducible failure without private data
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Include the local profile, revision, sanitized command and timeout.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and environment
+      description: Never paste credentials, identifiers, raw state, plans or private logs.

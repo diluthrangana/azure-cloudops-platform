@@ -1,0 +1,25 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 10s
+tests:
+  - interval: 10s
+    input_series:
+      - series: 'acops_container_tmp_free_ratio{instance="synthetic"}'
+        values: '0.05+0x12'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ContainerTemporarySpaceLow
+        exp_alerts:
+          - exp_labels:
+              instance: synthetic
+              severity: warning
+            exp_annotations:
+              summary: App container temporary filesystem has less than ten percent free
+  - interval: 10s
+    input_series:
+      - series: 'acops_container_tmp_free_ratio{instance="synthetic"}'
+        values: '0.8+0x12'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ContainerTemporarySpaceLow
+        exp_alerts: []
