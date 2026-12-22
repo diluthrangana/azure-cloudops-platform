@@ -4,7 +4,7 @@ The local infrastructure core is implemented and tested. All 34 master-specifica
 
 ## Completion and deployment status
 
-The denominator is the PDF's 20 execution phases, each counted once. Before final Git delivery, 12/20 (60%) are complete; phase 20 closes after reviewed documentation and verified push. Partial/blocked phases count zero. See the authoritative [phase ledger and all 34 sections](implementation-status.md).
+The denominator is the PDF's 20 execution phases, each counted once. **13/20 (65%) are complete**, including reviewed documentation and verified push. Seven partial/blocked phases count zero. This is a milestone count, not an effort estimate or claim that all requirements are fulfilled. See the authoritative [phase ledger and all 34 sections](implementation-status.md).
 
 | Profile | Actual status |
 | --- | --- |
@@ -32,7 +32,7 @@ See [dated acceptance and failure corrections](evidence/2026-12-22-acceptance.md
 
 Maximum authorized personal expenditure remains **LKR 0 / USD 0**. No Azure resource, paid service, payment registration, account upgrade or hosted CI run was initiated. No new Azure provisioning consumption was created; actual account billing and existing resources remain unknown. A numeric cloud estimate requires actual offer/credits/spending protection, region/SKU/quantity, dependent meters and separate operation approval. Budget alerts are not spending caps.
 
-Source milestones: `c47bf5d` infrastructure/guarded guest automation; `07ebec4` tested local lab; `e2af54b` gateway/backup alert recovery. Documentation and verified push are recorded in the final ledger. No force push or unrelated repository creation.
+Verified pushed milestones: `c47bf5d` infrastructure/guarded guest automation; `07ebec4` tested local lab; `e2af54b` gateway/backup alert recovery; `384186c` documentation/evidence. The existing `origin/main` accepted the push. This final checkpoint records that delivery; the current repository HEAD is its subsequent documentation revision. No force push or unrelated repository creation.
 
 Remaining requirements: private passphrase-protected SSH key entry; complete guest app/schema/disk/encrypted-backup rollout and idempotency; authorized VPN/NAT/SSH/routing tests; live Entra/RBAC/OIDC and protected deployment controls; verified CI allowance; account-specific billing protection and explicit Azure operation approval; missing native private connectivity; image vulnerability assessment; independent backup-key/off-host recovery. No personal-host hardening or route changes were substituted for authorized guest tests.
 

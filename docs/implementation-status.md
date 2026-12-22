@@ -10,7 +10,7 @@ The user authorized all feasible local phases, free tools within normal permissi
 - Existing environment: Ubuntu 24.04.4 WSL2, Docker 29.10.2 / Compose 2.40.3, Linux amd64. See [development setup](development-setup.md) for exact tools and the remaining SSH-key blocker.
 - Original LICENSE SHA-256 remains `DA8050CC33D688C741A1F223A847E3DBA126A2B9ED5A6919BC85B3F4F5C1C699`.
 - Cloud status: **BLOCKED / NOT DEPLOYED**. No Azure login, authenticated plan, resource mutation, payment registration, account upgrade or hosted CI dispatch occurred. Account charges and credit/spending protection remain unknown.
-- Delivery checkpoint: runtime implementation and acceptance are complete for the supported local scope. Teardown passed: no owned containers/networks remain; two synthetic DB volumes, private credentials/backups and image caches are retained. Final documentation commit and push are being recorded.
+- Delivery checkpoint: supported local acceptance, documentation and Git delivery completed. Reviewed milestones through `384186c` were pushed successfully to the existing `origin/main`. Teardown passed: no owned containers/networks remain; two synthetic DB volumes, private credentials/backups and image caches are retained. This follow-up records the verified delivery state.
 
 ## Actual verification
 
@@ -64,7 +64,7 @@ Authoritative details, initial failures and corrections: [static evidence](evide
 | 25 Onboarding | Validated configurable client map, disabled tfvars and handover generator; two-client generation/unit tests passed. Optional third local runtime composition absent. |
 | 26 Portfolio | Sixty technical questions, introductions, demo scripts, CV/LinkedIn/GitHub wording; local vs Azure claims separated. |
 | 27 Evidence | Sanitized real terminal evidence and actual Edge-rendered operations snapshot; no Azure portal or CI screenshots claimed. |
-| 28 Git | Infrastructure c47bf5d, local lab 07ebec4 and alert recovery e2af54b committed after verification/secret review. Documentation commit and authorized push pending. |
+| 28 Git | Verified milestones c47bf5d, 07ebec4, e2af54b and documentation 384186c pushed to existing main after staged review/secret checks. No force push. |
 | 29 Sequence | All 20 phases assessed below; incomplete and blocked phases remain visible. |
 | 30 Done criteria | Local core acceptance demonstrated; unsupported requirements remain listed. Full Azure and native definitions of done are not met. |
 | 31 Validation/teardown | Validation executed; owned containers/networks removed, two synthetic DB volumes and private runtime retained. No cloud cleanup attempted. |
@@ -76,7 +76,7 @@ Authoritative details, initial failures and corrections: [static evidence](evide
 
 The denominator is the PDF's **20 execution phases**, each counted once. Completed local design/code phases do not imply deployed Azure resources. Partial/blocked phases count zero; this is a milestone count, not an estimate of effort or Azure readiness.
 
-Before final Git delivery: **12/20 (60%)** complete: 01 repository, 03 architecture/cost controls, 04 Terraform foundations, 05 modules, 06 network composition, 07 local lab, 08 apps/DB, 09 proxy/LB, 12 monitoring, 13 local recovery, 17 integration/recovery tests and 18 onboarding. Phase 20 becomes complete after documentation review and verified push. Phases 02, 10, 11, 14, 15, 16 and 19 remain partial/blocked for the reasons below.
+**13/20 (65%)** complete: 01 repository, 03 architecture/cost controls, 04 Terraform foundations, 05 modules, 06 network composition, 07 local lab, 08 apps/DB, 09 proxy/LB, 12 monitoring, 13 local recovery, 17 integration/recovery tests, 18 onboarding and 20 documentation/evidence/portfolio/Git delivery. Phases 02, 10, 11, 14, 15, 16 and 19 remain partial/blocked for the reasons below. This does not claim all individual specification requirements are complete.
 
 ## Remaining work and exact resumption
 

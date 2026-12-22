@@ -23,6 +23,6 @@ The 2026-12-21 user authorization supersedes the earlier Phase 02-only scope. Al
 | 17 | Integration/recovery verification | Ten integration methods and actual data/permission recovery passed; dated evidence retained |
 | 18 | Client onboarding | Validated map generator and handover; third local client composition pending |
 | 19 | Real Azure core | BLOCKED; no provisioning/cost authorization |
-| 20 | Documentation/portfolio/Git | In progress until final evidence and commits/push are recorded |
+| 20 | Documentation/portfolio/Git | Delivered with actual evidence/screenshot and verified push through 384186c; final checkpoint records completion |
 
 Completion requires demonstrated outcomes, not merely files. Review the per-section [status ledger](implementation-status.md), unresolved controls, real tests and actual commit/push state before resuming. Local simulation never counts as Azure-deployed completion. No percentage should classify blocked or partial phases as finished.
