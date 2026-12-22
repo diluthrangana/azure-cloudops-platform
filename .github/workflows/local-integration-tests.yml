@@ -35,10 +35,12 @@ jobs:
           make test-app
           make test-monitoring
           make test-grafana
+          make test-gateway-alert
           make local-health
           make local-test
           make local-failover-test
           make local-backup
+          make test-backup-alert
           make local-restore-test
       - name: Remove owned containers and networks
         if: always()

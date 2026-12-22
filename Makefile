@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-.PHONY: local-report test-grafana
+.PHONY: local-report test-grafana test-backup-alert test-gateway-alert
 ROOT := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
 .PHONY: help setup doctor test-local lint-shell format lint validate test test-app test-monitoring local-up local-down local-status local-health local-logs local-test local-backup local-restore-test local-failover-test security-scan terraform-validate azure-preflight azure-plan azure-inventory azure-deallocate azure-cleanup docs fault-test
@@ -42,6 +42,10 @@ test-monitoring:
 	@python3 "$(ROOT)scripts/monitoring-test.py"
 test-grafana:
 	@python3 "$(ROOT)scripts/grafana-test.py"
+test-backup-alert:
+	@python3 "$(ROOT)scripts/backup-alert-test.py"
+test-gateway-alert:
+	@python3 "$(ROOT)scripts/gateway-alert-test.py"
 
 local-up:
 	@python3 "$(ROOT)scripts/lab.py" up

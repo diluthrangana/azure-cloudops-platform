@@ -1,6 +1,20 @@
 groups:
   - name: local-workloads
     rules:
+      - alert: GatewayUnavailable
+        expr: acops_gateway_ready == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: A client cannot reach its intended gateway health endpoint
+      - alert: BackupOperationFailed
+        expr: acops_backup_last_attempt_success == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: A local backup creation or verification failed
       - alert: BackendUnavailable
         expr: up{job="client-apps"} == 0
         for: 20s

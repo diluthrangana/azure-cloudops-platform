@@ -1,22 +1,13 @@
 #!/usr/bin/env python3
 """Bounded fault exercises on owned local containers. Always restore service state."""
-import json
 import time
-import urllib.request
 
 import lab
 
 
 def wait_alert(name):
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
-        with urllib.request.urlopen("http://127.0.0.1:9090/api/v1/alerts", timeout=5) as response:
-            alerts = json.load(response)["data"]["alerts"]
-        if any(item["labels"].get("alertname") == name and item["state"] == "firing" for item in alerts):
-            print(f"PASS actual Prometheus alert firing: {name}", flush=True)
-            return
-        time.sleep(3)
-    raise AssertionError(f"Expected alert did not fire: {name}")
+    lab.wait_alert(name)
+    print(f"PASS actual Prometheus alert firing: {name}", flush=True)
 
 
 def main():
@@ -82,10 +73,12 @@ def main():
             lab.verify_backup(target)
         except RuntimeError:
             print("PASS backup failure: intentionally corrupted copy rejected by checksum")
+            wait_alert("BackupOperationFailed")
         else:
             raise AssertionError("Corrupt backup accepted")
     finally:
         lab.private_write(target, original)
+        lab.verify_backup(target)
     lab.run(["python3", "scripts/monitoring-test.py"], timeout=120)
     print("PASS simulated disk-space alert: promtool fixtures trigger/clear alert without filling any disk")
     lab.recovery()

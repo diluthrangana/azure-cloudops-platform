@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded, local-only operations for the fixed project-owned Compose lab."""
 import argparse
+from contextlib import contextmanager
 import datetime as dt
 import hashlib
 import json
@@ -94,12 +95,20 @@ def prepare():
     os.umask(0o077)
     if not RUNTIME.resolve().is_relative_to(Path.home().resolve()):
         raise RuntimeError("Runtime must remain inside Linux home")
-    for directory in (RUNTIME, RUNTIME / "secrets", RUNTIME / "tls", RUNTIME / "backups"):
+    for directory in (RUNTIME, RUNTIME / "secrets", RUNTIME / "tls", RUNTIME / "backups", RUNTIME / "telemetry"):
         if directory.is_symlink():
             raise RuntimeError("Symlink runtime directory refused")
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         if directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
             raise RuntimeError("Unsafe runtime directory ownership/permissions")
+    for client in ("a", "b"):
+        path = RUNTIME / "telemetry" / f"backup-{client}.json"
+        if not path.exists():
+            private_write(path, json.dumps({"success": None, "attempted_at": 0, "operation": "none"}), mode=0o644)
+        elif path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid():
+            raise RuntimeError("Unsafe telemetry path")
+        else:
+            path.chmod(0o644)
     for name in ("db-a-admin", "db-b-admin", "db-a-app", "db-b-app", "grafana-password"):
         path = RUNTIME / "secrets" / name
         if not path.exists():
@@ -164,7 +173,12 @@ def up():
     compose("config", "--quiet")
     print("Building/pulling digest-pinned images; first run requires network and disk space.", flush=True)
     compose("up", "-d", "--build", "--wait", "--wait-timeout", "180", timeout=1800)
+    # Refresh file-mounted configuration and upstream addresses after app recreation.
+    for gateway in ("gateway", "private-gateway"):
+        compose("exec", "-T", gateway, "nginx", "-t")
+        compose("exec", "-T", gateway, "nginx", "-s", "reload")
     health()
+    compose("kill", "-s", "SIGHUP", "prometheus")
 
 
 def health():
@@ -189,10 +203,45 @@ def health():
     print("PASS TLS gateway, Prometheus and Grafana respond")
 
 
+def wait_alert(name, expected=True):
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        with urllib.request.urlopen("http://127.0.0.1:9090/api/v1/alerts", timeout=5) as response:
+            alerts = json.load(response)["data"]["alerts"]
+        firing = any(item["labels"].get("alertname") == name and item["state"] == "firing" for item in alerts)
+        if firing == expected:
+            return
+        time.sleep(3)
+    raise RuntimeError(f"Alert {name} did not reach expected firing state {expected}")
+
+
+@contextmanager
+def backup_attempt(client, operation):
+    path = RUNTIME / "telemetry" / f"backup-{client}.json"
+
+    def record(success):
+        private_write(path, json.dumps({"success": success, "attempted_at": time.time(),
+                                        "operation": operation}), mode=0o644)
+
+    record(None)
+    try:
+        yield
+    except Exception:
+        record(False)
+        raise
+    else:
+        record(True)
+
+
 def backup(client="a"):
     if client not in ("a", "b"):
         raise ValueError("Unknown client")
     prepare()
+    with backup_attempt(client, "backup"):
+        return create_backup(client)
+
+
+def create_backup(client):
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     target = RUNTIME / "backups" / f"client-{client}-{stamp}.backup"
     dump = compose("exec", "-T", f"db-{client}", "pg_dump", "-U", "postgres", "-d",
@@ -227,6 +276,18 @@ def backup_crypto(operation, content):
 
 
 def verify_backup(target):
+    target = target.resolve()
+    if target.parent != (RUNTIME / "backups").resolve():
+        raise RuntimeError("Only owned local backups accepted")
+    manifest = json.loads(target.with_suffix(".json").read_text())
+    client = manifest.get("client")
+    if client not in ("a", "b"):
+        raise RuntimeError("Unknown backup client")
+    with backup_attempt(client, "verify"):
+        return verified_dump(target)
+
+
+def verified_dump(target):
     target = target.resolve()
     if target.parent != (RUNTIME / "backups").resolve():
         raise RuntimeError("Only owned local backups accepted")

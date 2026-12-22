@@ -69,8 +69,9 @@ services:
       - ./clients/init-db.sh:/docker-entrypoint-initdb.d/10-workload.sh:ro
   app-a-1:
     <<: *app
-    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-1, DB_HOST: db-a}
+    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-1, DB_HOST: db-a, GATEWAY_HEALTH_URL: 'https://client-a.localhost:8443/gateway-health', GATEWAY_HEALTH_HOST: client-a.localhost, GATEWAY_CA_FILE: /run/operations/gateway.crt}
     networks: [a-front, a-data]
+    volumes: ['${ACOPS_RUNTIME_DIR}/telemetry/backup-a.json:/run/operations/backup-status.json:ro', '${ACOPS_RUNTIME_DIR}/tls/server.crt:/run/operations/gateway.crt:ro']
     secrets:
       - source: db-a-app
         target: app_password
@@ -78,8 +79,9 @@ services:
       db-a: {condition: service_healthy}
   app-a-2:
     <<: *app
-    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-2, DB_HOST: db-a}
+    environment: {CLIENT_ALIAS: client-a, INSTANCE_ID: a-2, DB_HOST: db-a, GATEWAY_HEALTH_URL: 'https://client-a.localhost:8443/gateway-health', GATEWAY_HEALTH_HOST: client-a.localhost, GATEWAY_CA_FILE: /run/operations/gateway.crt}
     networks: [a-front, a-data]
+    volumes: ['${ACOPS_RUNTIME_DIR}/telemetry/backup-a.json:/run/operations/backup-status.json:ro', '${ACOPS_RUNTIME_DIR}/tls/server.crt:/run/operations/gateway.crt:ro']
     secrets:
       - source: db-a-app
         target: app_password
@@ -87,8 +89,9 @@ services:
       db-a: {condition: service_healthy}
   app-b:
     <<: *app
-    environment: {CLIENT_ALIAS: client-b, INSTANCE_ID: b-1, DB_HOST: db-b}
+    environment: {CLIENT_ALIAS: client-b, INSTANCE_ID: b-1, DB_HOST: db-b, GATEWAY_HEALTH_URL: 'http://private-gateway:8080/gateway-health', GATEWAY_HEALTH_HOST: client-b.internal}
     networks: [b-front, b-data]
+    volumes: ['${ACOPS_RUNTIME_DIR}/telemetry/backup-b.json:/run/operations/backup-status.json:ro']
     secrets:
       - source: db-b-app
         target: app_password
@@ -98,7 +101,10 @@ services:
     image: ${NGINX_IMAGE:?immutable image required}
     user: '101:101'
     entrypoint: ['nginx', '-g', 'daemon off;']
-    networks: [edge, a-front]
+    networks:
+      edge: {}
+      a-front:
+        aliases: [client-a.localhost]
     ports: ['127.0.0.1:8443:8443']
     read_only: true
     tmpfs: ['/tmp:uid=101,gid=101,size=32m']

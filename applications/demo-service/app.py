@@ -4,8 +4,11 @@ import logging
 import os
 import resource
 import shutil
+import ssl
 import threading
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import psycopg
@@ -25,6 +28,28 @@ request_seconds = 0.0
 def identity():
     return {"profile": "local", "client": os.getenv("CLIENT_ALIAS", "client-a"),
             "instance": os.getenv("INSTANCE_ID", "unknown"), "azure_deployed": False}
+
+
+def backup_observation():
+    try:
+        value = json.loads(Path("/run/operations/backup-status.json").read_text())
+        return {"success": value["success"], "attempted_at": float(value["attempted_at"]),
+                "operation": value["operation"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"success": None, "attempted_at": 0, "operation": "unavailable"}
+
+
+def gateway_ready():
+    url = os.getenv("GATEWAY_HEALTH_URL")
+    if not url:
+        return None
+    try:
+        context = ssl.create_default_context(cafile=os.getenv("GATEWAY_CA_FILE")) if url.startswith("https://") else None
+        request = urllib.request.Request(url, headers={"Host": os.environ["GATEWAY_HEALTH_HOST"]})
+        with urllib.request.urlopen(request, context=context, timeout=2) as response:
+            return response.status == 200
+    except (OSError, urllib.error.URLError, KeyError):
+        return False
 
 
 def connect():
@@ -79,9 +104,10 @@ def ready():
 @app.get("/api/status")
 def status():
     return {**identity(), "database_ready": database_ready(),
+            "gateway_ready": gateway_ready(),
             "uptime_seconds": round(time.monotonic() - started),
             "host_metrics": "unavailable; host collection disabled",
-            "backup_status": "see private backup manifest and restore evidence",
+            "backup_status": backup_observation(),
             "network_tests": "see dated evidence; not continuously measured",
             "latest_azure_deployment": None}
 
@@ -123,11 +149,18 @@ def records():
 @app.get("/metrics")
 def metrics():
     ready_value = int(database_ready())
+    observed_backup = backup_observation()
+    backup_success = -1 if observed_backup["success"] is None else int(observed_backup["success"])
+    observed_gateway = gateway_ready()
+    gateway_value = -1 if observed_gateway is None else int(observed_gateway)
     usage = resource.getrusage(resource.RUSAGE_SELF)
     temporary = shutil.disk_usage("/tmp")
     with metrics_lock:
         count, duration = request_count, request_seconds
     return Response(f"# TYPE acops_database_ready gauge\nacops_database_ready {ready_value}\n"
+                    f"# TYPE acops_gateway_ready gauge\nacops_gateway_ready {gateway_value}\n"
+                    f"# TYPE acops_backup_last_attempt_success gauge\nacops_backup_last_attempt_success {backup_success}\n"
+                    f"# TYPE acops_backup_last_attempt_timestamp_seconds gauge\nacops_backup_last_attempt_timestamp_seconds {observed_backup['attempted_at']}\n"
                     f"# TYPE acops_uptime_seconds gauge\nacops_uptime_seconds {time.monotonic() - started:.2f}\n"
                     f"# TYPE acops_http_requests_total counter\nacops_http_requests_total {count}\n"
                     f"# TYPE acops_http_duration_seconds_total counter\nacops_http_duration_seconds_total {duration:.6f}\n"

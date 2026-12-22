@@ -63,6 +63,8 @@ class ApplicationContract(unittest.TestCase):
         code, body = self.fetch("/metrics")
         self.assertEqual(code, 200)
         self.assertIn(b"acops_database_ready 0", body)
+        self.assertIn(b"acops_gateway_ready -1", body)
+        self.assertIn(b"acops_backup_last_attempt_success -1", body)
         self.assertIn(b"acops_http_requests_total", body)
 
     def test_dashboard_and_unknown_path(self):
