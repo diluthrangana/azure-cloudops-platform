@@ -1,0 +1,9 @@
+# Gateway design
+
+The local lab has physically separate Nginx containers and network memberships for public Client A and private Client B. Public HTTPS uses strict hostname selection and a default 421 response; path prefixes or Host headers cannot select Client B. Public record writes and metrics paths are denied. The private listener has no host-published port. Nginx strips untrusted forwarding identity by replacing X-Forwarded-For with its observed source; application proxy-header trust is disabled.
+
+Two Client A backends demonstrate round-robin distribution and passive failure redistribution. `max_fails`, `fail_timeout`, bounded connection/read timeouts and retry limits are explicit. Nginx Open Source passive checks are not active probes. Prometheus observes backends but does not remove them from Nginx upstreams. Container replacement requires a proxy reload to refresh resolved addresses; the recovery procedure does this.
+
+The proposed Azure core consolidates Nginx, WireGuard, ProxyJump and HTTPS-only Linux NAT on `10.0.1.4`. Ansible roles implement configuration but have not been applied to a guest. The public listener binds 443; the private listener binds only the WireGuard interface address. WireGuard authenticates individual peers and restricts peer routes. Workload SSH is proxied from the gateway; no administrator private key belongs there. Nftables rejects client-to-client forwarding before stateful return rules and masquerades reviewed outbound HTTPS only. UDRs and NIC forwarding are Terraform's responsibility; OS forwarding/firewall are Ansible's responsibility.
+
+A single gateway is not HA and its compromise affects both clients. Containers share one kernel. The [native alternatives](../deployment/azure-native-deployment.md) require independent cost and isolation reviews. Client B never becomes public merely because a shared gateway can reach its backend.
