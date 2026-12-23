@@ -80,6 +80,8 @@ The denominator is the PDF's **20 execution phases**, each counted once. Complet
 
 ## Remaining work and exact resumption
 
+Restart recovery on 2026-12-23 confirmed a clean worktree and matching live remote at `6dea7cf`. All doctor tool checks and Docker access still pass; the protected SSH key remains the sole doctor blocker. A bounded retry of the image scan again failed during the official vulnerability-DB download. See [resumption evidence](evidence/2026-12-23-resumption.md). No completed implementation was rebuilt and no milestone status was promoted.
+
 Read AGENTS.md and this ledger first, inspect `git status`/history, then consult the PDF and relevant evidence. Reuse cached pinned images and private runtime; do not reinstall tools or rerun passing checks without a change or unresolved concern.
 
 1. Complete private interactive creation of `~/.ssh/azurecloudops_ed25519` with a non-empty passphrase. Do not overwrite keys or put a passphrase in chat, environment variables or command arguments. Then rerun `make doctor`.

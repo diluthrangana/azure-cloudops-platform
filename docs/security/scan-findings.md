@@ -32,4 +32,6 @@ The storage-name validation change did not reduce the scanner count; the rerun r
 
 ## Image scan limitation
 
+A 2026-12-23 retry using the existing Trivy 0.77.0, explicit local Docker image source and a three-minute scanner timeout also exited 1 while downloading the DB from `mirror.gcr.io/aquasec/trivy-db:2`. No usable image report was produced. See [restart evidence](../evidence/2026-12-23-resumption.md). This remains an unresolved assessment, not a clean scan.
+
 `trivy image --timeout 20m --scanners vuln --offline-scan --format json --output .local/trivy-app.json azurecloudops-demo:local` failed while downloading the vulnerability database from the official default mirror. The observed error was `context deadline exceeded`. No usable image-vulnerability result was produced. Dependency advisory and IaC results do not substitute for this missing image/OS assessment.

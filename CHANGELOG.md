@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 - Restart recovery checkpoint
+
+- Confirmed the saved implementation and live remote matched at `6dea7cf`, with a clean worktree and unchanged MIT license.
+- Rechecked development tools and Docker; retained the missing protected SSH key as a blocker.
+- Retried image scanning and recorded the recurring official vulnerability-database download timeout without claiming a successful assessment.
+
 ## 2026-12-22 - Verified local acceptance
 
 - Validated the nine-service lab, ten integration methods, actual Grafana provisioning, TLS routing, isolation, backend failover and isolated encrypted restoration.
